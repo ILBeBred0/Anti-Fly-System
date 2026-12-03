@@ -20,11 +20,12 @@
 #include "main.h"
 #include "dma.h"
 #include "i2s.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "doa_pcm1808_stm32.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,17 +91,26 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_I2S2_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+doa_set_uart(&huart2);
+doa_start(&hi2s2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
+    while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    doa_poll();
+
+    static uint32_t t_led = 0;                  // мигание PC13 без HAL_Delay
+    if (HAL_GetTick() - t_led >= 500) {
+      t_led = HAL_GetTick();
+      HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
+    }
   }
   /* USER CODE END 3 */
 }
